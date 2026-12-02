@@ -1,188 +1,196 @@
-# PharmaSafe Intelligence
-## AI-Powered Pharmaceutical Reverse Chain & Medicine Safety Platform
+<div align="center">
 
-> **"We don't just detect expired medicines. We create a closed-loop system that tracks the batch, controls its return, verifies destruction, and detects possible re-entry into the market."**
+# PharmaSafe Intelligence
+
+**Closed-Loop Pharmaceutical Reverse Supply Chain & Anti-Counterfeit Platform**
+
+*Tracks medicine batches from manufacturing to pharmacy dispensing, controls reverse returns, verifies SHA-256 destruction, and blocks dead-batch re-entry.*
+
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.110%2B-009688?style=flat&logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-18-61DAFB?style=flat&logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.2-3178C6?style=flat&logo=typescript&logoColor=white)
+![Flutter](https://img.shields.io/badge/Flutter-Dart%203.3%2B-02569B?style=flat&logo=flutter&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=flat&logo=docker&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-EAB308?style=flat)
+
+</div>
 
 ---
 
-## 1. System Overview
+## Overview
 
-PharmaSafe Intelligence is a comprehensive pharmaceutical integrity platform engineered to eradicate counterfeit medicines, unauthorized re-entry of expired/recalled stock, and untracked reverse supply chain leakage.
+**PharmaSafe Intelligence** is a full-stack pharmaceutical traceability and anti-counterfeit platform engineered to prevent expired, recalled, and destroyed medicines from re-entering the market. It connects manufacturers, distributors, pharmacies, authorized disposal facilities, and regulators through a single closed-loop custody ledger across a **FastAPI** backend, **React + TypeScript** command center, and **Flutter** field-scanner app.
 
-### Closed-Loop Traceability Lifecycle
+---
 
-```
-MANUFACTURER ──► DISTRIBUTOR ──► PHARMACY ──► PATIENT / SALE
+## Key Capabilities
+
+- **Closed-Loop Custody Tracking** — End-to-end batch lifecycle (`MANUFACTURED` → `IN_DISTRIBUTION` → `AT_PHARMACY` → Return Logistics → `DESTROYED` / `DEAD_BATCH`) with full audit trails.
+- **Deterministic POS Sale Blocking** — Unconditionally returns `BLOCK_SALE` at point of sale for expired, recalled, destroyed, or dead-batch stock.
+- **SHA-256 Destruction Certificates** — Generates tamper-evident disposal certificates and permanently registers destroyed batches in the **Dead Batch Registry**.
+- **Anti-Re-Entry & Online Surveillance** — Flags post-destruction scans (`DEAD_BATCH_REENTRY_DETECTED`) and suspicious online marketplace listings referencing dead or recalled batches.
+- **AI & Vision Decision Support** — Ensemble risk scoring (`ai_engine/`) for expiry degradation, custody anomalies, and re-entry threat, plus OpenCV packaging image-quality screening (`vision_service.py`) as advisory support that never overrides deterministic safety rules.
+- **6-Role RBAC & Tenant Isolation** — JWT authentication across `MANUFACTURER`, `DISTRIBUTOR`, `PHARMACY`, `DISPOSAL_FACILITY`, `REGULATOR_AUDITOR`, and `ADMIN`.
+
+### Supply-Chain Lifecycle
+
+```text
+MANUFACTURER ──► DISTRIBUTOR ──► PHARMACY ──► POS VERIFICATION (ALLOW / BLOCK SALE)
                                     │
-                                (Expiry / Recall / Suspicion)
+                        (Expiry / Recall / Suspicion)
                                     ▼
-MANUFACTURER ◄── DISTRIBUTOR ◄── RETURN (Reverse Logistics)
+MANUFACTURER ◄── DISTRIBUTOR ◄── RETURN REQUEST (Reverse Logistics)
       │
       ▼
-AUTHORIZED DISPOSAL FACILITY ──► DESTRUCTION ──► DESTRUCTION CERTIFICATE (SHA-256)
-                                                        │
-                                                        ▼
-RE-ENTRY MONITORING ◄─────── DEAD BATCH REGISTRY ◄──────┘
-(Scans & Online Listings)
+DISPOSAL FACILITY ──► DESTRUCTION ──► SHA-256 CERTIFICATE ──► DEAD BATCH REGISTRY
+                                                                      │
+                                                                      ▼
+                                              RE-ENTRY & ONLINE LISTING MONITORING
 ```
 
 ---
 
-## 2. Team Architecture & Ownership Matrix
+## Tech Stack
 
-PharmaSafe is designed for parallel development across four specialized engineering domains:
-
-| Role | Engineer | Focus Area | Key Responsibilities & Deliverables |
-| :--- | :--- | :--- | :--- |
-| **Member 1** | **Web / Frontend** | React Web App (`frontend/`) | Command Center, Manufacturer & Compliance Dashboards, Batch Passport UI, Supply-Chain Graph Visualizer, Online Listing Risk Feed. |
-| **Member 2** | **Mobile** | Flutter Mobile App (`mobile/`) | Pharmacy & Distributor workflows, Disposal facility verification, QR/Barcode scanning, Digital custody handoffs, Photo/certificate capture. |
-| **Member 3** | **Backend / Database** | FastAPI + Postgres (`backend/`) | Relational & Ledger DB schema, Core REST APIs, RBAC & JWT auth, Reverse Logistics state machine, Dead Batch Registry, Immutable Audit Trail. |
-| **Member 4** | **AI / Intelligence** | AI Engine (`ai_engine/`) | Expiry prediction models, Supply-chain anomaly detection, Re-entry risk scoring, Online marketplace surveillance, Explainable AI insights. |
-
-All four members interact through standardized contracts in `contracts/` and OpenAPI v3 specifications.
+| Layer | Technologies |
+| :--- | :--- |
+| **Backend API** | Python 3.10+, FastAPI, SQLAlchemy, Pydantic v2, Alembic, JWT (`python-jose`, `passlib`) |
+| **Database** | PostgreSQL (production / Docker) & SQLite (local development & test suite) |
+| **Web Frontend** | React 18, TypeScript, Vite, Tailwind CSS, React Router, Recharts, `jsqr` / `qrcode` |
+| **Mobile App** | Flutter (Dart 3.3+), Riverpod, GoRouter, Dio, `mobile_scanner` |
+| **AI & Vision** | `scikit-learn`, `pandas`, `numpy`, OpenCV (`cv2`) preliminary packaging screening |
+| **Deployment** | Docker Compose, Render (`render.yaml` — FastAPI serving the React SPA) |
 
 ---
 
-## 3. Monorepo Structure
+## Repository Structure
 
-```
-medico/
-├── .env.example                     # Environment template
-├── docker-compose.yml               # Local orchestration (Postgres, API, Web)
-├── README.md                        # Platform documentation & setup guide
-│
-├── docs/                            # Architecture, API & Team Specifications
-│   ├── ARCHITECTURE.md              # High-level architecture & data flows
-│   ├── API_SPECIFICATION.md         # Complete REST API specification
-│   ├── RBAC_MATRIX.md               # Role-based access control matrix
-│   ├── STATE_MACHINE.md             # Closed-loop batch lifecycle state machine
-│   └── TEAM_RESPONSIBILITIES.md     # Detailed member guidelines
-│
-├── contracts/                       # Shared schemas & type contracts
-│   └── openapi.json                 # OpenAPI v3 schema export
-│
-├── backend/                         # Member 3: FastAPI Backend
-│   ├── requirements.txt             # Python dependencies
-│   ├── pytest.ini                   # Pytest configuration
+```text
+PHARMASAFE/
+├── ai_engine/                  # Expiry, anomaly & re-entry risk scoring interfaces and ensemble engine
+├── backend/
 │   ├── app/
-│   │   ├── main.py                  # FastAPI application entry point
-│   │   ├── core/                    # Config, security, JWT, RBAC guards
-│   │   ├── db/                      # SQLAlchemy session & base models
-│   │   ├── models/                  # DB entity models (Postgres)
-│   │   ├── schemas/                 # Pydantic v2 DTOs / request-response
-│   │   ├── api/v1/                  # Versioned API routes
-│   │   └── seeds/                   # Seed fixtures & scenarios
-│   └── tests/                       # Automated backend test suite
-│
-├── ai_engine/                       # Member 4: AI & ML Engine
-│   ├── interfaces.py                # Abstract interfaces & type contracts
-│   ├── rule_based_baseline.py       # Baseline inference engine & heuristics
-│   └── tests/                       # AI test suite
-│
-├── frontend/                        # Member 1: React Web Application
-│   ├── package.json                 # Node dependencies
-│   ├── vite.config.ts               # Vite configuration
+│   │   ├── api/v1/             # 20 versioned REST routers (auth, batches, verify, returns, disposal, etc.)
+│   │   ├── core/               # Settings, JWT security, RBAC guards
+│   │   ├── db/                 # SQLAlchemy engine, session & base models
+│   │   ├── models/             # Relational & ledger ORM models
+│   │   ├── schemas/            # Pydantic request/response DTOs
+│   │   ├── seeds/              # Database seeder with realistic supply-chain fixtures
+│   │   ├── services/           # Business logic, SHA-256 certificates, vision screening
+│   │   └── main.py             # FastAPI app & SPA static serving
+│   ├── tests/                  # Automated pytest suite (168 tests)
+│   ├── Dockerfile
+│   └── requirements.txt
+├── contracts/                  # OpenAPI v3 schema export (openapi.json)
+├── docs/                       # Architecture, API reference, schema & security documentation
+├── frontend/                   # React + TypeScript Command Center web application
 │   ├── src/
-│   │   ├── types/api.ts             # TypeScript API contracts (mirrors Pydantic)
-│   │   ├── services/apiClient.ts    # Typed API client with JWT interceptor
-│   │   ├── styles/                  # Design system tokens & CSS baseline
-│   │   └── App.tsx                  # App component scaffold
-│
-└── mobile/                          # Member 2: Flutter Application Scaffold
-    ├── pubspec.yaml                 # Flutter dependencies
-    └── lib/
-        ├── models/                  # Dart models matching backend DTOs
-        └── services/api_service.dart# Mobile HTTP API service
+│   │   ├── components/         # Layout & shared UI components
+│   │   ├── context/            # AuthContext & role state
+│   │   ├── pages/              # Dashboards, Batch Passport, POS Verify, Returns, Disposal, AI Risk
+│   │   └── services/           # Typed API clients
+│   ├── Dockerfile
+│   └── package.json
+├── mobile/                     # Flutter mobile client (QR/barcode scanner, custody, POS & disposal)
+├── docker-compose.yml          # Local PostgreSQL + FastAPI + Vite orchestration
+├── render.yaml                 # Unified Render deployment configuration
+├── run_backend.py              # Convenience local API launcher
+├── .env.example                # Environment variable template
+└── LICENSE                     # MIT License
 ```
 
 ---
 
-## 4. Quick Start & Local Development
+## Quick Start
 
-### Prerequisites
-- Python 3.10+
-- Node.js 18+ (for Web Frontend)
-- PostgreSQL (or use Docker Compose / SQLite for rapid prototyping)
+### Option 1: Docker Compose (PostgreSQL + Backend + Frontend)
 
-### 1. Setup Backend & Seed Database
 ```bash
-# Navigate to backend
-cd backend
-
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Run database migrations and seed realistic mock data
-python -m app.seeds.seed_data
-
-# Start FastAPI development server
-uvicorn app.main:app --reload --port 8000
-```
-Interactive Swagger API documentation will be available at `http://localhost:8000/docs`.
-
-### 2. Run Test Suite
-```bash
-pytest backend/tests -v
+cp .env.example .env
+docker-compose up --build
 ```
 
-### 3. Setup Frontend
+- Web App: `http://localhost:5173`
+- API & Swagger Docs: `http://localhost:8000/docs`
+
+### Option 2: Local Development
+
+**1. Backend API & Seed Data**
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+
+pip install -r backend/requirements.txt
+python -m backend.app.seeds.seed_data
+python run_backend.py
+```
+
+Swagger UI is available at `http://localhost:8000/docs` and health check at `http://localhost:8000/api/health`.
+
+**2. Web Frontend**
+
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-Web application will be live at `http://localhost:5173`.
+
+Open `http://localhost:5173`.
+
+**3. Mobile App (Flutter)**
+
+```bash
+cd mobile
+flutter pub get
+flutter run
+```
+
+See [mobile/README.md](mobile/README.md) for configuring `AppConstants.defaultHost` for local USB/emulator testing vs. cloud deployment.
 
 ---
 
-## 5. Security & RBAC Baseline
+## Demo Accounts
 
-PharmaSafe implements strict role-based access control with 6 system roles:
-1. **`MANUFACTURER`**: Issues batches, initiates recalls, reviews returns & disposal certificates.
-2. **`DISTRIBUTOR`**: Manages warehouse stock, scans inbound/outbound custody, handles reverse transit.
-3. **`PHARMACY`**: Scans dispenses, identifies expired/recalled stock, initiates return requests.
-4. **`DISPOSAL_FACILITY`**: Verifies received reverse batches, performs destruction, generates digital certificates.
-5. **`REGULATOR_AUDITOR`**: Audits batch passports, monitors dead batch alerts, views compliance scores.
-6. **`ADMIN`**: Platform administration and entity onboarding.
+After running the seeder (`python -m backend.app.seeds.seed_data`), you can sign in with any role using password `password123`:
+
+| Role | Email |
+| :--- | :--- |
+| Manufacturer | `manufacturer@pharmasafe.demo` |
+| Distributor | `distributor@pharmasafe.demo` |
+| Pharmacy | `pharmacy@pharmasafe.demo` |
+| Disposal Facility | `disposal@pharmasafe.demo` |
+| Regulator Auditor | `regulator@pharmasafe.demo` |
+| Admin | `admin@pharmasafe.demo` |
 
 ---
 
-## 6. License
-Proprietary Hackathon Project — PharmaSafe Intelligence Team.
-## Phase 12 — Final Validation, Hardening & Release (September 2026)
+## Testing & Verification
 
-### Validation Results
+```bash
+# Backend automated test suite (from repository root)
+python -m pytest backend/tests
 
-| Metric | Result |
-|--------|--------|
-| Total Backend Tests | **168 passed, 0 failed** |
-| TypeScript Compilation | **0 errors** |
-| Vite Production Build | **Clean (2,345 modules, 263 KB gzip)** |
-| Security Hardening | **PASSED** (file upload whitelist, size limit, tamper-evident certs, RBAC matrix) |
-| Deterministic Safety Rules | **VERIFIED** (all terminal states block sale unconditionally) |
-| AI Decision Support Boundary | **VERIFIED** (AI never overrides safety rules) |
+# Frontend type-check & production build
+cd frontend && npm run build
+```
 
-### Documentation Suite (Generated)
+---
 
-- docs/FINAL_ARCHITECTURE.md
-- docs/E2E_TEST_REPORT.md
-- docs/SECURITY_REVIEW.md
-- docs/JUDGE_DEMO_GUIDE.md
-- docs/DEPLOYMENT_GUIDE.md
-- docs/KNOWN_LIMITATIONS.md
+## Documentation
 
-### Phase 12 Hardening Additions
+- [Architecture Overview](docs/ARCHITECTURE.md)
+- [API Reference](docs/API_REFERENCE.md)
+- [Database Schema](docs/DATABASE_SCHEMA.md)
+- [RBAC Matrix](docs/RBAC_MATRIX.md)
+- [Batch State Machine](docs/STATE_MACHINE.md)
+- [Security Review](docs/SECURITY_REVIEW.md)
+- [Deployment Guide](docs/DEPLOYMENT_GUIDE.md)
 
-1. File upload extension whitelist enforcement (400 on .exe/.sh/etc.)
-2. Evidence finalization immutability guard (403 on delete of finalized records)
-3. Cross-tenant inventory isolation verification
-4. SHA-256 tamper-evident certificate recalculation invariance test
-5. 8-dimensional analytics consistency cross-checks
-6. Complete auth header enforcement on all POST /sales/verify calls
-7. AI feature attribution (reentry_threat_weight >= 0.9 for dead batches)
+---
 
-**RELEASE READY**
+## License
+
+This project is licensed under the [MIT License](LICENSE).

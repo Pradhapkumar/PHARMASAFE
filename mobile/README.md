@@ -1,17 +1,28 @@
-# pharmasafe_mobile
+# PharmaSafe Mobile
 
-A new Flutter project.
+Flutter field-operations client for **PharmaSafe Intelligence**, built with Riverpod, GoRouter, Dio, and `mobile_scanner`.
 
-## Getting Started
+## Features
 
-This project is a starting point for a Flutter application.
+- Live QR & barcode batch verification (`/scanner`, `/scan-result`)
+- Batch journey inspection & supply-chain tracking (`/batch/:id`, `/supply-chain`, `/search`)
+- Point-of-sale dispensing guard (`/pos-sale`)
+- Delivery tracking & reverse-return creation (`/delivery-tracking`, `/return-create`)
+- Disposal workflow & Dead Batch Registry alerts (`/disposal-workflow`, `/dead-batches`, `/alerts`)
 
-A few resources to get you started if this is your first Flutter project:
+## Setup & Running
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```bash
+flutter pub get
+flutter run
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+### API Host Configuration
+
+Update `AppConstants.defaultHost` in [lib/core/constants.dart](lib/core/constants.dart) depending on your target environment:
+
+- **Cloud (Render)**: `pharmasafe-2.onrender.com` (uses HTTPS)
+- **Android Emulator**: `10.0.2.2:8000`
+- **Physical Device via USB (`adb reverse tcp:8000 tcp:8000`)**: `127.0.0.1:8000`
+
+> Note: Local HTTP (`10.0.2.2` / `127.0.0.1`) requires cleartext traffic permissions in debug builds only.

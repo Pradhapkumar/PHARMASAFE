@@ -29,7 +29,7 @@ services:
       - "8000:8000"
     environment:
       - DATABASE_URL=postgresql://pharmasafe:pharmasafe123@db:5432/pharmasafe_db
-      - SECRET_KEY=pharmasafe_super_secret_jwt_key_hackathon_demo_change_in_prod
+      - SECRET_KEY=pharmasafe_dev_secret_key_change_in_production
       - ENVIRONMENT=development
       - DEBUG=True
     volumes:
